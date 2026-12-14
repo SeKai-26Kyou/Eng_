@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾句 · English Studio（离线归档版）</title>
+<style>
+:root{--ink:#1e2b2a;--muted:#71807c;--line:#e4eae6;--paper:#f7f8f4;--green:#245e4c;--mint:#e7f0e9;--gold:#d5a54c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{background:#173d34;color:white;padding:26px max(22px,calc((100% - 1120px)/2));}
+.brand{font:700 19px Georgia,serif;letter-spacing:.08em}.sub{color:#c8d9d0;font-size:12px;letter-spacing:.16em}
+header h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:24px 0 8px}header p{color:#d4e0d9;margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+button,.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 13px;border-radius:9px;cursor:pointer;font:inherit}
+nav button{background:#244d42;color:#edf4ef;border-color:#45695e}nav button.active{background:#fff;color:#173d34}
+main{max-width:1120px;margin:26px auto;padding:0 18px 60px}
+.notice{background:#fff8e9;border:1px solid #ecd9ad;padding:13px 16px;border-radius:12px;margin-bottom:18px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2,.card h3{margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:.14em;font-weight:700}
+.stat{font-size:30px;font-weight:700;color:var(--green)}
+section{display:none}section.active{display:block}
+input,select,textarea{width:100%;border:1px solid #dce4df;border-radius:8px;padding:10px;font:inherit;background:white;color:var(--ink);margin:5px 0 12px}
+textarea{min-height:100px;resize:vertical}label{font-size:13px;color:#53645d}
+.primary{background:var(--green);color:white;border-color:var(--green)}.danger{color:#a33;border-color:#e7caca}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.item{border-top:1px solid var(--line);padding:14px 0}.item:first-child{border-top:0}
+.en{font:19px/1.5 Georgia,serif;color:#1d332c}.zh{color:#64746d;margin-top:5px}
+.tag{display:inline-block;background:var(--mint);color:#285744;border-radius:20px;padding:2px 9px;font-size:11px;margin:3px 4px 0 0}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.small{font-size:12px;padding:5px 9px}
+.word{font-weight:650;color:#245e4c;cursor:pointer;border-bottom:1px dotted}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.hidden{display:none!important}
+.dropzone{border:2px dashed #b8c9c0;background:#f5faf7;border-radius:14px;padding:26px 20px;text-align:center;cursor:pointer;transition:.18s ease}
+.dropzone:hover,.dropzone.dragging{border-color:var(--green);background:#eaf3ed;transform:translateY(-1px)}
+.dropzone strong{display:block;color:var(--green);font-size:17px;margin-bottom:4px}
+.file-meta{display:none;align-items:center;gap:10px;background:var(--mint);border-radius:10px;padding:10px 12px;margin-top:12px}
+.file-meta.show{display:flex}.file-meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-wrap{display:none;margin-top:16px}.progress-wrap.show{display:block}
+.progress-track{height:9px;background:#e2ebe5;border-radius:20px;overflow:hidden}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#245e4c,#6b9c7d);transition:width .2s ease}
+.progress-label{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:12px;color:var(--muted)}
+.import-summary{display:none;margin-top:18px}.import-summary.show{display:block}
+.candidate{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#fbfcfa}
+.candidate.selected{border-color:#9ebbad;background:#f5faf6}
+.candidate-head{display:flex;gap:10px;align-items:flex-start}.candidate-head input{width:auto;margin:5px 0 0;accent-color:var(--green)}
+.candidate textarea{min-height:62px;margin:0;background:white}
+.candidate-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted)}
+.candidate-list{max-height:540px;overflow:auto;padding-right:4px;margin-top:10px}
+.import-warning{background:#fff4e2;border:1px solid #efd6aa;border-radius:10px;padding:10px 12px;font-size:12px;color:#765a2f}
+@media(max-width:600px){header{padding:22px 18px}.row{display:block}.row button{margin:3px 0}}
+</style></head>
+<body>
+<header><div class="brand">拾句 · ENGLISH STUDIO</div><div class="sub">YOUR PERSONAL ENGLISH DESK · OFFLINE ARCHIVE</div>
+<h1>把读过的，变成会说的。</h1><p>每天一点，慢慢变好。你的英语学习资料保存在当前设备。</p>
+<nav>
+<button class="active" data-tab="home">学习工作台</button><button data-tab="sentences">短句档案</button><button data-tab="import">JPG / PDF 导入</button><button data-tab="words">单词档案</button><button data-tab="writing">写作练习</button><button data-tab="materials">素材库</button><button data-tab="backup">备份与恢复</button>
+</nav></header>
+<main>
+<div class="notice"><b>联网版已准备：</b>网站通过 GitHub Pages 访问；PDF 与 OCR 组件、英文识别模型需要联网加载。文件只在当前设备识别，不会上传；学习数据保存在本浏览器。</div>
+<section id="home" class="active">
+<div class="grid">
+<div class="card"><div class="eyebrow">SENTENCES</div><div class="stat" id="statSent">6</div><div class="muted">短句档案</div></div>
+<div class="card"><div class="eyebrow">VOCABULARY</div><div class="stat" id="statWords">6</div><div class="muted">词汇条目</div></div>
+<div class="card"><div class="eyebrow">FAVORITES</div><div class="stat" id="statFav">0</div><div class="muted">我的收藏</div></div>
+</div>
+<div class="card"><div class="eyebrow">START HERE</div><h2>从一条表达开始</h2><p class="muted">历史版本中保留的正式表达示例。双击英文单词可快速查找词汇档案。</p><div id="homeLatest"></div></div>
+<div class="grid">
+<div class="card"><h3>学习设置（历史配置）</h3><p>CEFR：A2 / B1 / B2 / C1</p><p>语域：正式表达 / 口语与网络表达</p><p>词汇策略：已学词 : 未学词 = 8 : 2</p><p class="muted">当前版本提供本地档案和 OCR；不含在线大模型生成服务。</p></div>
+<div class="card"><h3>联网使用</h3><p>通过 GitHub Pages 网址访问，首次打开图片识别时会从 CDN 下载 OCR 组件和英文模型。</p><p class="muted">学习数据保存在当前浏览器。请定期使用“备份与恢复”导出 JSON。</p></div>
+</div></section>
+<section id="sentences"><div class="card"><div class="row"><div><h2>短句档案</h2><div class="muted">支持搜索、收藏和新增短句</div></div><input id="sentenceSearch" placeholder="搜索英文、中文或语法…" style="max-width:300px"></div>
+<div id="sentenceList"></div></div>
+<div class="card"><h3>添加短句</h3><label>英文短句</label><textarea id="newEn" placeholder="Enter an English sentence"></textarea><label>中文释义</label><input id="newZh" placeholder="输入中文释义"><div class="row"><div><label>难度</label><select id="newLevel"><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option></select></div><div><label>语域</label><select id="newStyle"><option>正式表达</option><option>口语 / 网络表达</option></select></div></div><label>语法 / 表达说明</label><input id="newGrammar" placeholder="例如：一般过去时"><button class="primary" onclick="addSentence()">保存短句</button></div></section>
+<section id="import"><div class="card">
+<div class="eyebrow">LOCAL DOCUMENT READER</div><h2>从 JPG / PDF 生成短句</h2>
+<p class="muted">选择英文阅读材料的图片或 PDF。PDF 有文字层时直接提取；扫描件和图片会使用联网加载的 OCR 组件识别。识别结果先进入预览，不会自动写入档案。</p>
+<div id="fileProtocolWarning" class="import-warning hidden">如果你是通过双击 <b>index.html</b> 打开的网站，图片 OCR 可能被浏览器拦截。请关闭此页，双击改用网站网址访问，再导入。</div>
+<div id="importDropzone" class="dropzone" tabindex="0" role="button" aria-label="选择 JPG 或 PDF 文件">
+  <strong>拖入文件，或点击选择</strong>
+  <span class="muted">支持 JPG、PNG、WEBP、PDF；图片也可粘贴公开链接 · 文件只在本机处理</span>
+</div>
+<input id="importDocFile" class="hidden" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
+<div class="row" style="margin-top:12px"><div><label for="imageUrlInput">或粘贴图片链接</label><input id="imageUrlInput" type="url" placeholder="https://example.com/reading.jpg" autocomplete="url"><small class="muted">支持可公开访问的 JPG、PNG、WEBP 图片；部分网站会因跨域限制无法读取。</small></div><div style="align-self:end"><button id="imageUrlImportBtn" class="primary" onclick="importImageFromUrl()">读取链接并识别</button></div></div>
+<div class="file-meta" id="importFileMeta"><span id="importFileName"></span><span class="muted" id="importFileSize"></span></div>
+<div class="row" style="margin-top:12px">
+  <div><label>PDF 识别方式</label><select id="pdfMode"><option value="auto">文字优先，扫描页自动 OCR</option><option value="text">只读取 PDF 文字层</option><option value="ocr">所有页面均使用 OCR</option></select></div>
+  <div style="align-self:end"><button class="primary" id="importPickBtn" onclick="document.getElementById('importDocFile').click()">选择文件并开始</button><button class="danger hidden" id="importCancelBtn" onclick="cancelImport()">取消识别</button></div>
+</div>
+<div class="progress-wrap" id="importProgress"><div class="progress-track"><div class="progress-bar" id="importProgressBar"></div></div><div class="progress-label"><span id="importStatus">准备中…</span><span id="importPercent">0%</span></div></div>
+<div class="import-summary" id="importSummary">
+  <hr><div class="row"><div><h3 style="margin-bottom:3px">识别结果</h3><div class="muted" id="candidateCount"></div></div><div class="actions" style="margin:0"><button class="small" onclick="selectAllCandidates(true)">全选</button><button class="small" onclick="selectAllCandidates(false)">全不选</button></div></div>
+  <div id="candidateList" class="candidate-list"></div>
+  <div class="row" style="margin-top:12px"><div><label>提取文字预览</label><textarea id="extractedText" rows="7" readonly></textarea></div></div>
+  <button class="primary" id="importSelectedBtn" onclick="importSelectedSentences()">把勾选的句子存入短句档案</button>
+</div>
+</div>
+<div class="card"><h3>识别小提示</h3><p class="muted">清晰、正向、少阴影的页面识别更准确。PDF 若为双栏排版，识别后请重点核对句子顺序；OCR 可能把 l / I、O / 0 等相似字符认错。导入后可在“短句档案”中继续修改或删除。</p></div></section>
+<section id="words"><div class="card"><div class="row"><div><h2>单词档案</h2><div class="muted">可标记已学、待学习，添加标签和备注</div></div><input id="wordSearch" placeholder="搜索词汇或释义…" style="max-width:300px"></div><div id="wordList"></div></div>
+<div class="card"><h3>添加词汇</h3><label>单词 / 短语</label><input id="newWord" placeholder="word or phrase"><label>中文释义</label><input id="newMeaning" placeholder="中文释义"><div class="row"><div><label>学习状态</label><select id="newStatus"><option>待学习</option><option>已学</option><option>复习中</option></select></div><div><label>标签（用逗号分隔）</label><input id="newTags" placeholder="写作, 日常表达"></div></div><label>备注</label><textarea id="newNote" placeholder="用法、例句或个人备注"></textarea><button class="primary" onclick="addWord()">保存词汇</button></div></section>
+<section id="writing"><div class="card"><h2>写作练习</h2><p class="muted">离线草稿本：内容保存在本机。此版本不调用 AI；下方仅提供基础拼写提示和常见表达检查，不能替代完整语法批改。</p><label>标题</label><input id="writingTitle" placeholder="例如：My daily routine"><label>英语正文</label><textarea id="writingText" rows="9" placeholder="Write your paragraph here..."></textarea><div class="actions"><button class="primary" onclick="saveWriting()">保存草稿</button><button onclick="basicCheck()">基础检查</button></div><div id="checkResult"></div><hr><h3>已保存草稿</h3><div id="writingList"></div></div></section>
+<section id="materials"><div class="card"><h2>素材库</h2><p class="muted">添加文字素材或从本地选择 TXT / MD 文件。浏览器不会上传文件。</p><label>素材标题</label><input id="materialTitle" placeholder="素材名称"><label>粘贴文字</label><textarea id="materialText" placeholder="Paste text here..."></textarea><div class="row"><input type="file" id="materialFile" accept=".txt,.md,.csv,text/plain,text/markdown"><button class="primary" onclick="saveMaterial()">保存素材</button></div><div id="materialList"></div></div></section>
+<section id="backup"><div class="card"><h2>数据备份与恢复</h2><p>导出 JSON 可保存当前浏览器中的短句、词汇、收藏、草稿、素材和设置。导入 JSON 可恢复此前导出的数据。</p><div class="actions"><button class="primary" onclick="exportJSON()">导出完整 JSON 备份</button><button onclick="exportCSV()">导出短句 CSV</button><button onclick="exportWordsCSV()">导出词汇 CSV</button></div><hr><label>选择 JSON 备份文件</label><input type="file" id="importFile" accept=".json,application/json"><button class="primary" onclick="importJSON()">导入并恢复数据</button><hr><button class="danger" onclick="resetData()">清空本机数据并恢复内置档案</button><p class="muted">清空操作不可撤销。请先导出备份。导入会替换当前本机档案。</p><div id="backupInfo" class="muted"></div></div>
+<div class="card"><h3>档案来源与完整性</h3><p>历史项目：拾句 · English Studio</p><p>历史页面版本：第 4 版</p><p>历史项目状态记录：Active</p><p>已恢复：页面功能配置、六条预置正式表达示例、六组配套表达词条。</p><p>未能确认恢复：个人单词学习状态、历史收藏、真实生成记录、导入 PDF/JPG 原件、历史作文、数据库账号数据。</p></div></section>
+</main><footer>拾句 · English Studio — Local archive. Your data stays on this device.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+<script>
+const SEED = {"app": "拾句 · English Studio", "archive_version": "1.0", "recovery_status": "基于可检索到的历史页面档案重建；个人历史数据库未找到", "source": {"historical_project_slug": "english-studio-rk-1028", "historical_source_version": 4, "historical_project_status": "active", "note": "此档案保存了网站页面结构、功能配置和六条预置正式表达示例，不代表恢复了已删除的个人学习数据。"}, "settings": {"learned_unlearned_ratio": "8:2", "levels": ["A2", "B1", "B2", "C1"], "styles": ["正式表达", "口语 / 网络表达"], "grammar": ["自由表达", "一般现在时", "现在进行时", "一般过去时", "过去进行时", "一般将来时", "现在完成时", "过去完成时", "现在完成进行时", "被动语态", "情态动词", "定语从句", "宾语从句", "时间状语从句", "原因状语从句", "条件状语从句", "让步状语从句", "虚拟条件句", "动词不定式", "动名词", "分词结构", "比较级与最高级", "There be 句型", "倒装句", "强调句"], "scenes": ["日常表达", "雅思练习", "叙事写作"]}, "sentences": [{"id": "seed-001", "en": "I would like to establish a consistent reading routine.", "zh": "我希望建立一个稳定的阅读习惯。", "level": "B1", "style": "正式表达", "grammar": "would like to + 动词原形", "note": "希望做某事，语气礼貌，适合正式说明个人计划。", "source": "历史页面预置示例", "favorite": false}, {"id": "seed-002", "en": "Regular practice can improve my ability to express ideas clearly.", "zh": "经常练习可以提高我清楚表达想法的能力。", "level": "B1", "style": "正式表达", "grammar": "情态动词 can", "note": "express ideas clearly：清楚地表达想法，适合学习总结或正式书面表达。", "source": "历史页面预置示例", "favorite": false}, {"id": "seed-003", "en": "Could you please clarify the meaning of this phrase?", "zh": "您能解释一下这个短语的含义吗？", "level": "B1", "style": "正式表达", "grammar": "Could you please + 动词原形", "note": "礼貌地提出请求；clarify 表示澄清、说明，适合课堂提问或工作沟通。", "source": "历史页面预置示例", "favorite": false}, {"id": "seed-004", "en": "I will review my notes before the next lesson.", "zh": "我会在下节课之前复习笔记。", "level": "B1", "style": "正式表达", "grammar": "一般将来时", "note": "review my notes：复习笔记。使用完整形式 I will，适合书面学习计划。", "source": "历史页面预置示例", "favorite": false}, {"id": "seed-005", "en": "I appreciate your feedback on my writing.", "zh": "感谢您对我的写作提出反馈意见。", "level": "B1", "style": "正式表达", "grammar": "一般现在时", "note": "appreciate your feedback：感谢您的反馈，适合邮件中向老师或同事致谢。feedback 通常是不可数名词。", "source": "历史页面预置示例", "favorite": false}, {"id": "seed-006", "en": "Please let me know if any further changes are needed.", "zh": "如需进一步修改，请告知我。", "level": "B1", "style": "正式表达", "grammar": "被动语态", "note": "further changes：进一步的修改；are needed 是被动语态。", "source": "历史页面预置示例", "favorite": false}], "words": [{"id": "seed-w01", "word": "would like to", "meaning": "希望做某事；想要", "status": "待确认", "tags": ["正式表达", "预置词汇"], "note": "would like to + 动词原形，语气比 want to 更礼貌。"}, {"id": "seed-w02", "word": "express ideas clearly", "meaning": "清楚地表达想法", "status": "待确认", "tags": ["写作", "预置词汇"], "note": "适合学习总结或正式书面表达。"}, {"id": "seed-w03", "word": "clarify", "meaning": "澄清；说明", "status": "待确认", "tags": ["动词", "预置词汇"], "note": "常用于请求解释或进一步说明。"}, {"id": "seed-w04", "word": "review my notes", "meaning": "复习笔记", "status": "待确认", "tags": ["学习", "预置词汇"], "note": "可用于描述学习计划。"}, {"id": "seed-w05", "word": "appreciate your feedback", "meaning": "感谢你的反馈", "status": "待确认", "tags": ["正式表达", "预置词汇"], "note": "feedback 通常是不可数名词。"}, {"id": "seed-w06", "word": "further changes", "meaning": "进一步的修改", "status": "待确认", "tags": ["写作", "预置词汇"], "note": "常用于修改意见、交稿沟通。"}], "materials": [], "writing": [], "meta": {"created_from": "历史页面档案", "personal_data_recovered": false}};
+const KEY='shiju_english_studio_offline_v1';
+let db;
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{const s=localStorage.getItem(KEY);db=s?JSON.parse(s):clone(SEED)}catch(e){db=clone(SEED)}save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function uid(){return 'u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('statSent').textContent=db.sentences.length;
+ document.getElementById('statWords').textContent=db.words.length;
+ document.getElementById('statFav').textContent=db.sentences.filter(x=>x.favorite).length;
+ document.getElementById('homeLatest').innerHTML=db.sentences.slice(0,2).map(sentenceHTML).join('');
+ renderSentences();renderWords();renderWriting();renderMaterials();
+ document.getElementById('backupInfo').textContent=`当前档案：${db.sentences.length} 条短句、${db.words.length} 条词汇、${db.writing.length} 篇草稿、${db.materials.length} 份素材。`;
+}
+function sentenceHTML(s){return `<div class="item"><div class="en" ondblclick="lookupWord('${esc(s.en).replace(/'/g,'&#39;')}')">${esc(s.en)}</div><div class="zh">${esc(s.zh||'')}</div><div>${s.level?`<span class="tag">${esc(s.level)}</span>`:''}${s.style?`<span class="tag">${esc(s.style)}</span>`:''}</div>${s.grammar?`<p class="muted"><b>${esc(s.grammar)}</b>：${esc(s.note||'')}</p>`:''}<div class="actions"><button class="small" onclick="toggleFav('${s.id}')">${s.favorite?'★ 已收藏':'☆ 收藏'}</button><button class="small" onclick="copyText('${esc(s.en).replace(/'/g,'&#39;')}')">复制英文</button>${!String(s.id).startsWith('seed-')?`<button class="small danger" onclick="deleteItem('sentences','${s.id}')">删除</button>`:''}</div></div>`}
+function renderSentences(){let q=(document.getElementById('sentenceSearch')?.value||'').toLowerCase();document.getElementById('sentenceList').innerHTML=db.sentences.filter(s=>(s.en+s.zh+s.grammar+s.note).toLowerCase().includes(q)).map(sentenceHTML).join('')||'<p class="muted">没有匹配内容。</p>'}
+function renderWords(){let q=(document.getElementById('wordSearch')?.value||'').toLowerCase();document.getElementById('wordList').innerHTML=db.words.filter(w=>(w.word+w.meaning+w.note+(w.tags||[]).join('')).toLowerCase().includes(q)).map(w=>`<div class="item"><div class="row"><div><b>${esc(w.word)}</b><div class="zh">${esc(w.meaning)}</div></div><select onchange="setWordStatus('${w.id}',this.value)" style="max-width:120px"><option ${w.status==='待学习'?'selected':''}>待学习</option><option ${w.status==='待确认'?'selected':''}>待确认</option><option ${w.status==='已学'?'selected':''}>已学</option><option ${w.status==='复习中'?'selected':''}>复习中</option></select></div><div>${(w.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${w.note?`<p class="muted">${esc(w.note)}</p>`:''}<div class="actions"><button class="small" onclick="editWord('${w.id}')">编辑备注</button><button class="small danger" onclick="deleteItem('words','${w.id}')">删除</button></div></div>`).join('')||'<p class="muted">没有匹配词汇。</p>'}
+function renderWriting(){document.getElementById('writingList').innerHTML=db.writing.map(w=>`<div class="item"><b>${esc(w.title||'未命名草稿')}</b><p class="muted">${esc(w.text.slice(0,180))}</p><button class="small" onclick="loadWriting('${w.id}')">载入编辑</button> <button class="small danger" onclick="deleteItem('writing','${w.id}')">删除</button></div>`).join('')||'<p class="muted">暂无草稿。</p>'}
+function renderMaterials(){document.getElementById('materialList').innerHTML=db.materials.map(m=>`<div class="item"><b>${esc(m.title)}</b><p class="muted">${esc(m.text.slice(0,160))}</p><button class="small danger" onclick="deleteItem('materials','${m.id}')">删除</button></div>`).join('')||'<p class="muted">暂无素材。</p>'}
+function addSentence(){let en=document.getElementById('newEn').value.trim();if(!en)return alert('请先填写英文短句');db.sentences.unshift({id:uid(),en,zh:document.getElementById('newZh').value,level:document.getElementById('newLevel').value,style:document.getElementById('newStyle').value,grammar:document.getElementById('newGrammar').value,note:'',source:'本地新增',favorite:false});['newEn','newZh','newGrammar'].forEach(x=>document.getElementById(x).value='');save()}
+function addWord(){let word=document.getElementById('newWord').value.trim();if(!word)return alert('请填写词汇');db.words.unshift({id:uid(),word,meaning:document.getElementById('newMeaning').value,status:document.getElementById('newStatus').value,tags:document.getElementById('newTags').value.split(',').map(x=>x.trim()).filter(Boolean),note:document.getElementById('newNote').value});['newWord','newMeaning','newTags','newNote'].forEach(x=>document.getElementById(x).value='');save()}
+function toggleFav(id){let x=db.sentences.find(s=>s.id===id);if(x)x.favorite=!x.favorite;save()}
+function setWordStatus(id,v){let x=db.words.find(w=>w.id===id);if(x)x.status=v;save()}
+function editWord(id){let x=db.words.find(w=>w.id===id);if(!x)return;let n=prompt('编辑备注',x.note||'');if(n!==null){x.note=n;save()}}
+function deleteItem(k,id){if(!confirm('确定删除这条记录？'))return;db[k]=db[k].filter(x=>x.id!==id);save()}
+function lookupWord(t){let w=prompt('查找词汇（可输入单词或短语）',t.split(/\\s+/)[0]);if(w){document.querySelector('[data-tab="words"]').click();document.getElementById('wordSearch').value=w;renderWords()}}
+function copyText(t){navigator.clipboard?.writeText(t).then(()=>alert('已复制')).catch(()=>alert(t))}
+function saveWriting(){let text=document.getElementById('writingText').value.trim();if(!text)return alert('请先输入正文');db.writing.unshift({id:uid(),title:document.getElementById('writingTitle').value,text});document.getElementById('writingTitle').value='';document.getElementById('writingText').value='';save()}
+function loadWriting(id){let w=db.writing.find(x=>x.id===id);if(w){document.getElementById('writingTitle').value=w.title;document.getElementById('writingText').value=w.text;document.querySelector('[data-tab="writing"]').click()}}
+function basicCheck(){let t=document.getElementById('writingText').value;let hints=[];if(!t.trim())hints.push('请先输入英文内容。');if(/\\bi\\b/.test(t))hints.push('提示：独立代词 I 应始终大写。');if(/\\s{2,}/.test(t))hints.push('提示：检查是否存在多余空格。');if(/\\b(a|an)\\s+[aeiou]/i.test(t))hints.push('提示：检查 a / an 的使用，需结合实际发音判断。');if(!/[.!?]$/.test(t.trim()))hints.push('提示：检查末尾是否需要句号、问号或感叹号。');document.getElementById('checkResult').innerHTML='<hr><b>基础检查提示</b><ul>'+ (hints.length?hints.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>未发现上述简单格式问题。此结果不代表语法完全正确。</li>')+'</ul>'}
+function saveMaterial(){let title=document.getElementById('materialTitle').value.trim()||'未命名素材';let text=document.getElementById('materialText').value;let f=document.getElementById('materialFile').files[0];if(f){let r=new FileReader();r.onload=()=>{db.materials.unshift({id:uid(),title:f.name,text:String(r.result)});document.getElementById('materialText').value='';save()};r.readAsText(f);return}if(!text.trim())return alert('请粘贴文字或选择 TXT / MD 文件');db.materials.unshift({id:uid(),title,text});document.getElementById('materialText').value='';document.getElementById('materialTitle').value='';save()}
+function download(name,content,type){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportJSON(){download('拾句_完整数据备份_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(db,null,2),'application/json;charset=utf-8')}
+function csv(rows){return '\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n')}
+function exportCSV(){download('拾句_短句.csv',csv([['英文','中文','难度','语域','语法','说明','收藏'],...db.sentences.map(s=>[s.en,s.zh,s.level,s.style,s.grammar,s.note,s.favorite])]),'text/csv;charset=utf-8')}
+function exportWordsCSV(){download('拾句_词汇.csv',csv([['词汇','释义','状态','标签','备注'],...db.words.map(w=>[w.word,w.meaning,w.status,(w.tags||[]).join(';'),w.note])]),'text/csv;charset=utf-8')}
+function importJSON(){let f=document.getElementById('importFile').files[0];if(!f)return alert('请选择 JSON 备份');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.sentences)||!Array.isArray(x.words))throw Error('格式不正确');if(!confirm('导入将替换当前本机数据，是否继续？'))return;db=x;save();alert('数据已导入')}catch(e){alert('导入失败：'+e.message)}};r.readAsText(f)}
+function resetData(){if(!confirm('确定清空当前本机数据并恢复内置档案？请确认已备份。'))return;db=clone(SEED);save()}
+let importToken=0,importBusy=false,importCandidates=[],importSourceName='',ocrWorkerPromise=null;
+function formatBytes(n){if(n<1024)return n+' B';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';return (n/1024/1024).toFixed(1)+' MB'}
+function setImportProgress(percent,label){let p=Math.max(0,Math.min(100,Math.round(percent)));document.getElementById('importProgress').classList.add('show');document.getElementById('importProgressBar').style.width=p+'%';document.getElementById('importPercent').textContent=p+'%';if(label)document.getElementById('importStatus').textContent=label}
+function setImportBusy(busy){importBusy=busy;document.getElementById('importPickBtn').disabled=busy;document.getElementById('importCancelBtn').classList.toggle('hidden',!busy)}
+function resetImportResults(){importCandidates=[];document.getElementById('importSummary').classList.remove('show');document.getElementById('candidateList').innerHTML='';document.getElementById('extractedText').value='';document.getElementById('candidateCount').textContent='';}
+async function importImageFromUrl(){
+  const input=document.getElementById('imageUrlInput'),button=document.getElementById('imageUrlImportBtn');
+  let url;try{url=new URL(input.value.trim())}catch{alert('请粘贴有效的图片网址。');input.focus();return}
+  if(!['http:','https:'].includes(url.protocol)){alert('图片链接必须以 http:// 或 https:// 开头。');return}
+  button.disabled=true;
+  try{
+    setImportProgress(2,'正在读取图片链接…');
+    const response=await fetch(url.href,{mode:'cors'});
+    if(!response.ok)throw new Error(`图片网址返回错误（${response.status}）`);
+    const blob=await response.blob();
+    const type=(blob.type||'').split(';')[0].toLowerCase();
+    if(!['image/jpeg','image/png','image/webp'].includes(type))throw new Error('链接返回的内容不是 JPG、PNG 或 WEBP 图片。');
+    if(blob.size>150*1024*1024)throw new Error('图片超过 150 MB，请使用较小的图片。');
+    const name=decodeURIComponent(url.pathname.split('/').pop()||'linked-image').replace(/[^\w.\-\u4e00-\u9fff]/g,'_');
+    const ext=type==='image/jpeg'?'.jpg':type==='image/png'?'.png':'.webp';
+    const file=new File([blob],/\.(jpe?g|png|webp)$/i.test(name)?name:name+ext,{type});
+    await handleImportFile(file);
+  }catch(err){
+    console.error(err);setImportProgress(100,'无法读取图片链接');
+    document.getElementById('importSummary').classList.add('show');
+    document.getElementById('candidateList').innerHTML='<div class="import-warning">'+(err.message||'读取链接失败')+'。请确认链接可直接打开图片，并允许网页跨域读取；也可以先保存图片，再拖入上方区域。</div>';
+  }finally{button.disabled=false}
+}
+async function handleImportFile(file){
+  if(!file)return;
+  const isPdf=/\.pdf$/i.test(file.name)||file.type==='application/pdf';
+  const isImage=/\.(jpe?g|png|webp)$/i.test(file.name)||/^image\//.test(file.type||'');
+  if(!isPdf&&!isImage){alert('请选择 JPG、PNG、WEBP 或 PDF 文件。');return}
+  if(file.size>150*1024*1024){alert('文件超过 150 MB，请先压缩或拆分后再导入。');return}
+  if(importBusy)cancelImport();
+  const token=++importToken;
+  importSourceName=file.name;
+  document.querySelector('[data-tab="import"]').click();
+  resetImportResults();
+  document.getElementById('importFileMeta').classList.add('show');
+  document.getElementById('importFileName').textContent=file.name;
+  document.getElementById('importFileSize').textContent=formatBytes(file.size);
+  setImportBusy(true);setImportProgress(2,'正在读取文件…');
+  try{
+    let pages;
+    if(isPdf)pages=await extractPdfPages(file,token);
+    else pages=await extractImagePage(file,token);
+    if(token!==importToken)return;
+    importCandidates=buildSentenceCandidates(pages,file.name);
+    document.getElementById('extractedText').value=pages.map(p=>`[${p.location}]\n${p.text.trim()}`).join('\n\n').slice(0,30000);
+    document.getElementById('importSummary').classList.add('show');
+    renderCandidateList();
+    setImportProgress(100,importCandidates.length?`已找到 ${importCandidates.length} 条英文句子，请核对后导入。`:'处理完成，但没有找到可用的英文句子。');
+    if(!importCandidates.length)document.getElementById('candidateList').innerHTML='<p class="muted">没有识别到合适的英文句子。可检查图片清晰度，或将 PDF 识别方式改为“所有页面均使用 OCR”后重试。</p>';
+  }catch(err){
+    if(token!==importToken)return;
+    console.error(err);
+    setImportProgress(100,'识别失败');
+    document.getElementById('importStatus').textContent='识别失败：'+(err&&err.message?err.message:'未知错误');
+    document.getElementById('importSummary').classList.add('show');
+    document.getElementById('candidateList').innerHTML='<div class="import-warning">未能完成识别。若这是通过双击 index.html 打开的页面，请改用“启动网站.bat”；若文件本身已损坏或加密，也会导致读取失败。</div>';
+  }finally{
+    if(token===importToken)setImportBusy(false);
+    document.getElementById('importDocFile').value='';
+  }
+}
+async function extractPdfPages(file,token){
+  if(!window.pdfjsLib)throw Error('PDF 读取组件未加载');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const mode=document.getElementById('pdfMode').value;
+  const data=new Uint8Array(await file.arrayBuffer());
+  const task=pdfjsLib.getDocument({data,useWorkerFetch:false,isEvalSupported:false});
+  const pdf=await task.promise;
+  const pages=[];
+  try{
+    for(let i=1;i<=pdf.numPages;i++){
+      if(token!==importToken)throw Error('识别已取消');
+      const base=5+(i-1)/pdf.numPages*88;
+      setImportProgress(base,`正在处理 PDF 第 ${i} / ${pdf.numPages} 页…`);
+      const page=await pdf.getPage(i);
+      let text='';
+      if(mode!=='ocr'){
+        const content=await page.getTextContent();
+        text=pdfTextContentToText(content);
+      }
+      const needsOcr=mode==='ocr'||(mode==='auto'&&shouldOcrText(text));
+      if(needsOcr){
+        setImportProgress(base+2,`正在识别 PDF 第 ${i} 页的图片文字…`);
+        const canvas=await renderPdfPage(page);
+        const worker=await getOcrWorker();
+        const result=await worker.recognize(canvas,{}, {text:true});
+        if(token!==importToken)throw Error('识别已取消');
+        const ocrText=result&&result.data?result.data.text:'';
+        text=text&&mode!=='ocr'?text+'\n'+ocrText:ocrText;
+      }
+      pages.push({location:`第 ${i} 页`,text:text||''});
+      await page.cleanup();
+    }
+  }finally{
+    try{await pdf.destroy()}catch(e){}
+  }
+  return pages;
+}
+function pdfTextContentToText(content){
+  let out='',line='',lastY=null;
+  for(const item of (content.items||[])){
+    const y=item.transform?.[5];
+    if(!line&&lastY!==null&&typeof y==='number'&&Math.abs(y-lastY)>Math.max(18,Math.abs(item.height||10)*1.7))out+='\n';
+    line+=item.str||'';
+    if(item.hasEOL){out+=line.trim()+'\n';line=''}else line+=' ';
+    if(typeof y==='number')lastY=y;
+  }
+  if(line.trim())out+=line.trim();
+  return out;
+}
+function shouldOcrText(text){
+  const clean=String(text||'').trim();
+  const letters=(clean.match(/[A-Za-z]/g)||[]).length;
+  const alnum=(clean.match(/[A-Za-z0-9]/g)||[]).length;
+  return letters<20||alnum<35;
+}
+async function renderPdfPage(page){
+  const first=page.getViewport({scale:1});
+  const scale=Math.min(3,Math.max(1.7,2200/Math.max(first.width,first.height)));
+  const viewport=page.getViewport({scale});
+  const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:ctx,viewport}).promise;
+  return canvas;
+}
+async function extractImagePage(file,token){
+  setImportProgress(8,'正在准备图片…');
+  const canvas=await imageFileToCanvas(file);
+  if(token!==importToken)throw Error('识别已取消');
+  setImportProgress(18,'正在加载本地英文识别模型…');
+  const worker=await getOcrWorker();
+  if(token!==importToken)throw Error('识别已取消');
+  setImportProgress(35,'正在识别图片文字，这一步可能需要一些时间…');
+  const result=await worker.recognize(canvas,{}, {text:true});
+  if(token!==importToken)throw Error('识别已取消');
+  return [{location:file.name,text:result&&result.data?result.data.text:''}];
+}
+async function imageFileToCanvas(file){
+  let source;
+  if('createImageBitmap' in window){source=await createImageBitmap(file)}
+  else{
+    source=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('图片无法读取'))};img.src=url});
+  }
+  const w=source.width,h=source.height,maxSide=3200,minSide=1500;
+  let scale=maxSide/Math.max(w,h);if(Math.max(w,h)<minSide)scale=Math.min(2.5,minSide/Math.max(w,h));
+  const canvas=document.createElement('canvas');canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter='contrast(1.08)';ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  if(source.close)source.close();
+  return canvas;
+}
+function getOcrWorker(){
+  if(!window.Tesseract)return Promise.reject(Error('图片识别组件未加载'));
+  if(!ocrWorkerPromise){
+    ocrWorkerPromise=Tesseract.createWorker('eng',1,{
+      workerPath:'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/worker.min.js',
+      corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@4.0.4',
+      langPath:'https://tessdata.projectnaptha.com/4.0.0/',
+      workerBlobURL:true,
+      logger:m=>{if(m.status==='recognizing text'&&m.progress){const current=parseInt(document.getElementById('importPercent').textContent)||35;setImportProgress(Math.max(current,35+m.progress*45),'正在识别图片文字…')}}
+    }).then(async worker=>{await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return worker}).catch(err=>{ocrWorkerPromise=null;throw Error('在线 OCR 组件加载失败：'+(err&&err.message?err.message:'请检查网络后重试'))});
+  }
+  return ocrWorkerPromise;
+}
+async function cancelImport(){
+  importToken++;
+  setImportBusy(false);
+  document.getElementById('importStatus').textContent='已取消本次识别。';
+  if(ocrWorkerPromise){
+    const pending=ocrWorkerPromise;ocrWorkerPromise=null;
+    try{(await pending).terminate()}catch(e){}
+  }
+}
+function cleanExtractedText(raw){
+  return String(raw||'')
+    .replace(/\r/g,'\n').replace(/\u00ad/g,'')
+    .replace(/[“”„]/g,'"').replace(/[‘’]/g,"'")
+    .replace(/ﬁ/g,'fi').replace(/ﬂ/g,'fl')
+    .replace(/([A-Za-z])-\s*\n\s*([a-z])/g,'$1$2')
+    .replace(/[•●▪◦]\s*/g,'\n')
+    .replace(/[ \t]+/g,' ')
+    .replace(/\n+(?=[A-Z0-9"'(\[])/g,' \uE001 ')
+    .replace(/\n{2,}/g,' \uE001 ')
+    .replace(/\s*\n+\s*/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function splitEnglishSentences(raw){
+  return cleanExtractedText(raw).split('\uE001').flatMap(part=>{
+    let text=part.replace(/\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|a\.m|p\.m|No|Fig|Eq|Vol|pp)\./gi,m=>m.slice(0,-1)+'\uE000');
+    text=text.replace(/\b(?:[A-Za-z]\.){2,}/g,m=>m.replace(/\./g,'\uE000'));
+    return text.split(/(?<=[.!?]["')\]]?)\s+/);
+  }).map(sentence=>sentence.replace(/\uE000/g,'.').replace(/^\s*(?:[-–—]+|\d+[.)])\s*/,'').replace(/^[eo]\s+(?=[A-Z])/,'').replace(/\s+/g,' ').trim());
+}
+function isUsefulEnglishSentence(sentence){
+  const words=sentence.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)||[];
+  const letters=(sentence.match(/[A-Za-z]/g)||[]).length;
+  const digits=(sentence.match(/\d/g)||[]).length;
+  if(words.length<3||letters<8||sentence.length>480)return false;
+  if(words.length>2&&letters/(words.length*5)<.35)return false;
+  if(digits>letters*.55)return false;
+  if(/^(?:page|chapter|unit|lesson|contents?)\s*\d*$/i.test(sentence))return false;
+  if(/(?:https?:\/\/|www\.|file:\/\/)\S+/i.test(sentence)||/%(?:[0-9A-F]{2})/i.test(sentence))return false;
+  return true;
+}
+function estimateLevel(sentence){
+  const count=(sentence.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)||[]).length;
+  if(count<=10)return 'A2';if(count<=18)return 'B1';if(count<=28)return 'B2';return 'C1';
+}
+function normalizeSentenceKey(sentence){return String(sentence||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function buildSentenceCandidates(pages,fileName){
+  const seen=new Set(db.sentences.map(s=>normalizeSentenceKey(s.en))),out=[];
+  for(const page of pages){
+    for(let sentence of splitEnglishSentences(page.text)){
+      sentence=sentence.replace(/\s+([,.;!?])/g,'$1').replace(/([,.;!?])(?=[A-Za-z])/g,'$1 ');
+      if(!sentence||!isUsefulEnglishSentence(sentence))continue;
+      if(!/[.!?]["')\]]?$/.test(sentence)&&sentence.split(/\s+/).length>=5)sentence+='.';
+      const key=normalizeSentenceKey(sentence);if(!key||seen.has(key))continue;
+      seen.add(key);out.push({id:uid(),en:sentence,location:page.location,level:estimateLevel(sentence),selected:true,sourceName:fileName});
+    }
+  }
+  return out.slice(0,300);
+}
+function renderCandidateList(){
+  const list=document.getElementById('candidateList');
+  list.innerHTML=importCandidates.map((c,i)=>`<div class="candidate ${c.selected?'selected':''}" id="candidate-${c.id}"><div class="candidate-head"><input type="checkbox" ${c.selected?'checked':''} onchange="toggleCandidate('${c.id}',this.checked)"><div style="flex:1"><textarea oninput="editCandidate('${c.id}',this.value)" aria-label="第 ${i+1} 条句子">${esc(c.en)}</textarea><div class="candidate-meta"><span class="tag">${esc(c.level)}</span><span>${esc(c.location)}</span><span>识别句子 ${i+1}</span></div></div></div></div>`).join('');
+  updateCandidateSelection();
+}
+function toggleCandidate(id,checked){const c=importCandidates.find(x=>x.id===id);if(c)c.selected=checked;document.getElementById('candidate-'+id)?.classList.toggle('selected',checked);updateCandidateSelection()}
+function editCandidate(id,value){const c=importCandidates.find(x=>x.id===id);if(c)c.en=value}
+function selectAllCandidates(checked){importCandidates.forEach(c=>c.selected=checked);renderCandidateList()}
+function updateCandidateSelection(){
+  const count=importCandidates.filter(c=>c.selected&&c.en.trim()).length;
+  document.getElementById('candidateCount').textContent=`共 ${importCandidates.length} 条，已勾选 ${count} 条。导入前可直接修改英文。`;
+  const btn=document.getElementById('importSelectedBtn');btn.disabled=!count;btn.textContent=count?`把勾选的 ${count} 条存入短句档案`:'请先勾选句子';
+}
+function importSelectedSentences(){
+  const selected=importCandidates.filter(c=>c.selected&&c.en.trim());
+  if(!selected.length)return alert('请先勾选要导入的句子');
+  const existing=new Set(db.sentences.map(s=>normalizeSentenceKey(s.en)));
+  let added=0,skipped=0;
+  const records=[];
+  for(const c of selected){
+    const en=c.en.trim().replace(/\s+/g,' '),key=normalizeSentenceKey(en);
+    if(existing.has(key)){skipped++;c.selected=false;continue}
+    existing.add(key);c.selected=false;added++;
+    records.push({id:uid(),en,zh:'',level:c.level,style:'文档导入',grammar:'待整理',note:`从《${importSourceName}》${c.location} 提取。OCR 内容请核对拼写和标点。`,source:`${importSourceName} · ${c.location}`,favorite:false,importedAt:new Date().toISOString()});
+  }
+  if(added){db.sentences.unshift(...records);save()}
+  renderCandidateList();
+  alert(`已导入 ${added} 条短句${skipped?`，另有 ${skipped} 条因重复而跳过`:''}。`);
+  if(added)document.querySelector('[data-tab="sentences"]').click();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab))}));
+document.getElementById('sentenceSearch').addEventListener('input',renderSentences);
+document.getElementById('wordSearch').addEventListener('input',renderWords);
+document.getElementById('importDocFile').addEventListener('change',e=>handleImportFile(e.target.files[0]));
+const importDropzone=document.getElementById('importDropzone');
+importDropzone.addEventListener('click',()=>document.getElementById('importDocFile').click());
+importDropzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('importDocFile').click()}});
+['dragenter','dragover'].forEach(type=>importDropzone.addEventListener(type,e=>{e.preventDefault();importDropzone.classList.add('dragging')}));
+['dragleave','drop'].forEach(type=>importDropzone.addEventListener(type,e=>{e.preventDefault();importDropzone.classList.remove('dragging')}));
+importDropzone.addEventListener('drop',e=>handleImportFile(e.dataTransfer.files[0]));
+document.getElementById('imageUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();importImageFromUrl()}});
+document.getElementById('fileProtocolWarning').classList.toggle('hidden',location.protocol!=='file:');
+load();
+</script></body></html>
+
+
+
